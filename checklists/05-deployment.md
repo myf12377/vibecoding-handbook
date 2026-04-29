@@ -16,6 +16,8 @@
 - [ ] 代码检查通过（ruff / mypy）
 - [ ] metadata.yaml 版本号已更新（打包前更新，非打包后补写）
 - [ ] requirements.txt 无冗余依赖
+- [ ] **配置文件语法验证**：所有 JSON/YAML 配置文件通过 parser 验证（`json.load` / `yaml.safe_load` 无报错）
+- [ ] **配置→代码逆向验证**：每个配置字段在代码中有明确消费者（`grep` 确认无死字段）
 - [ ] {{用户自定义条件}}
 
 ## 5.1 成品清理

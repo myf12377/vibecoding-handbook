@@ -18,7 +18,9 @@
 | 生产环境 | CI/CD / 包管理器 | 滚动更新 | 健康检查 + 监控 |
 
 - [ ] 根据当前环境类型选择部署方式并执行
+- [ ] **部署前验证配置文件语法**：JSON/YAML 文件用 parser 验证（如 `python -c "import json; json.load(open(...))"` ）
 - [ ] 确认新代码已生效（日志 / 健康检查）
+- [ ] **确认加载日志无红色错误**：插件初始化日志中无 JSONDecodeError / ImportError / 配置解析异常
 - [ ] git commit 当前改动（确保可回退）
 
 ---

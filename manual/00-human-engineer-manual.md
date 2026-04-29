@@ -921,6 +921,54 @@ AI 说"做完了"之后，你不能直接信。
 
 ---
 
+### 操作卡 9：逆向验证
+
+发现问题时，先量化数据再解释原因。以下四个方法可独立使用，也可组合。
+
+**方法一：配置→代码逆向追踪**
+
+配置字段 X 存在 → 谁读取 X？→ 读取后代码路径是否被执行？→ 无执行路径 = 死代码
+
+```
+grep -rn "字段名" . --include="*.py"
+→ 找到消费者 → 追踪代码路径 → 确认是否真正被执行
+→ 找不到消费者 → 死代码，可清理
+```
+
+**方法二：全库模式扫描**
+
+修了一处 bug 模式后，扫全库同类代码确认无遗漏。
+
+```
+修了一处 timezone.utc → grep -rn "timezone.utc" --include="*.py" 全库
+→ 逐个判断是否同一问题 → 批量修复
+```
+
+**方法三：文件格式验证**
+
+部署前用目标语言的 parser 验证所有数据文件，立刻暴露语法错误。
+
+```bash
+python -c "import json; json.load(open('config.json'))"
+python -c "import yaml; yaml.safe_load(open('config.yaml'))"
+```
+
+**方法四：Docstring 数据流声明**
+
+关键函数在 docstring 中声明调用链和数据流向。AI 改代码时同步更新声明（参照顶部状态横幅 AI 自动维护机制）。
+
+```python
+async def process_data(self, user_id: str) -> None:
+    """处理用户数据。
+    调用链: Scheduler.process_data → Storage.get → Analyzer.run → Storage.write
+    数据: 用户ID → 读取原始数据 → 分析结果 → 写回存储
+    """
+```
+
+**适用时机**：改函数签名/调用关系后、发现死代码时、修完一类 bug 后、改动配置 schema 后。
+
+---
+
 ## 第四章：常见错误与应对
 
 | 你做的 | 问题 | 正确做法 |

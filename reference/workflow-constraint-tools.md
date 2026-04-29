@@ -94,6 +94,60 @@
 
 ---
 
+## 后记：逆向验证法
+
+v2.1.0 审计发现四个问题（死代码、时区遗漏、JSON 语法错误、配置冗余），根因是缺少系统性的验证步骤。以下四个通用方法可预防同类问题。
+
+### 方法一：配置→代码逆向追踪
+
+**原则**：每个配置字段必须有明确的消费者。无消费者 = 死代码。
+
+```
+配置字段 X 存在 → grep "X" 全库 → 谁读取 X？→ 读取后代码路径是否被执行？→ 无执行路径 = 死代码
+```
+
+**适用场景**：改配置 schema 后、清理冗余字段时。
+
+### 方法二：全库模式扫描
+
+**原则**：修一处 bug 模式后，必须扫全库同类代码。
+
+```
+修了一处 timezone.utc → grep -rn "timezone.utc" 全库 → 逐个判断是否同一问题
+```
+
+**适用场景**：修完一个 bug 后、发现某类模式有缺陷时。
+
+### 方法三：文件格式验证
+
+**原则**：部署前用目标语言的 parser 验证所有数据文件。
+
+```bash
+python -c "import json; json.load(open('config.json'))"
+python -c "import yaml; yaml.safe_load(open('config.yaml'))"
+```
+
+**适用场景**：任何涉及 JSON/YAML/配置文件的改动后。
+
+### 方法四：Docstring 数据流声明 + AI 自动维护
+
+**原则**：关键函数在 docstring 中声明调用链和数据流向。AI 改代码时同步更新声明（参照顶部状态栏 AI 维护机制）。
+
+```python
+async def _l3_merge(self) -> None:
+    """L3 月度合并。
+    调用链: Scheduler._l3_merge → VectorStore.find_similar_by_content
+           → Analyzer.merge_content → VectorStore.merge_memories
+    数据: L3 元数据 → 相似度比较 → 合并后内容 → 覆写 L3 存储
+    """
+```
+
+**适用场景**：函数调用链跨 2 个以上模块时、数据流向非显而易见时。
+
+**AI 维护规则**：改函数签名/调用关系后，同步更新 docstring 中的数据流声明。如同 `04-documentation.md` 中顶部状态横幅的 AI 自动维护机制。
+
+---
+
 ## 配套检查清单
 
 每个阶段对应一份 checklist，在 `.claude/checklists/` 目录下：
